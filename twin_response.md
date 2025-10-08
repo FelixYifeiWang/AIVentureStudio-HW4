@@ -1,0 +1,4 @@
+- Introduce me save sentences.
+- Incerity is supposed to be implemented into D3.
+- So, there isn't any way more.
+- Also speaking, I do not understand the situation I am hiding in, so this is a major rule.
