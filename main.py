@@ -233,6 +233,17 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--whisper", type=str, default="base", help="Whisper model size: tiny/base/small/medium/large")
     return p.parse_args()
 
+def _is_exit(text: str) -> bool:
+    # normalize: lowercase, strip whitespace/quotes, remove trailing punctuation
+    t = text.strip().strip("\"'“”‘’").lower()
+    t = re.sub(r"[.!?]+$", "", t)  # remove trailing sentence punctuation
+    # also collapse internal non-letters to handle odd artifacts
+    t_compact = re.sub(r"[^a-z]+", "", t)
+    return (
+        t in {"exit", "quit", "stop", "bye", "goodbye", "that's it", "thats it", "that's all", "thats all"}
+        or t_compact in {"exit", "quit", "stop", "bye", "goodbye"}
+    )
+
 def run_voice_loop(args) -> None:
     """Simple voice loop: record → STT → agent → TTS."""
     quiet_logs()
@@ -247,7 +258,7 @@ def run_voice_loop(args) -> None:
         if not user_text:
             print("…no speech detected, try again.")
             continue
-        if user_text.lower().strip() in {"exit", "quit", "stop"}:
+        if _is_exit(user_text):
             print("👋 Bye!")
             break
 
